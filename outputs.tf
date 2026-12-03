@@ -18,6 +18,10 @@ output "lb_probes_name" {
   description = "Map of name values across all lb_probes, keyed the same as var.lb_probes"
   value       = { for k, v in azurerm_lb_probe.lb_probes : k => v.name if v.name != null && length(v.name) > 0 }
 }
+output "lb_probes_no_healthy_backends_behavior" {
+  description = "Map of no_healthy_backends_behavior values across all lb_probes, keyed the same as var.lb_probes"
+  value       = { for k, v in azurerm_lb_probe.lb_probes : k => v.no_healthy_backends_behavior if v.no_healthy_backends_behavior != null && length(v.no_healthy_backends_behavior) > 0 }
+}
 output "lb_probes_number_of_probes" {
   description = "Map of number_of_probes values across all lb_probes, keyed the same as var.lb_probes"
   value       = { for k, v in azurerm_lb_probe.lb_probes : k => v.number_of_probes if v.number_of_probes != null }

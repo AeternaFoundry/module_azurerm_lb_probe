@@ -7,6 +7,7 @@ Required:
     - port
 Optional:
     - interval_in_seconds
+    - no_healthy_backends_behavior
     - number_of_probes
     - probe_threshold
     - protocol
@@ -14,14 +15,15 @@ Optional:
 EOT
 
   type = map(object({
-    loadbalancer_id     = string
-    name                = string
-    port                = number
-    interval_in_seconds = optional(number)
-    number_of_probes    = optional(number)
-    probe_threshold     = optional(number)
-    protocol            = optional(string)
-    request_path        = optional(string)
+    loadbalancer_id              = string
+    name                         = string
+    port                         = number
+    interval_in_seconds          = optional(number)
+    no_healthy_backends_behavior = optional(string)
+    number_of_probes             = optional(number)
+    probe_threshold              = optional(number)
+    protocol                     = optional(string)
+    request_path                 = optional(string)
   }))
   validation {
     condition = alltrue([
@@ -30,6 +32,14 @@ EOT
       )
     ])
     error_message = "must not be empty"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_probes : (
+        v.protocol == null || (contains(["Http", "Https", "Tcp"], v.protocol))
+      )
+    ])
+    error_message = "must be one of: Http, Https, Tcp"
   }
   validation {
     condition = alltrue([
@@ -50,11 +60,19 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.lb_probes : (
+        v.no_healthy_backends_behavior == null || (contains(["AllProbedDown", "AllProbedUp"], v.no_healthy_backends_behavior))
+      )
+    ])
+    error_message = "must be one of: AllProbedDown, AllProbedUp"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_probes : (
         alltrue([for x in v.load_balancer_rules : length(x) > 0])
       )
     ])
     error_message = "must not be empty"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
