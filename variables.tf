@@ -7,6 +7,7 @@ Required:
     - port
 Optional:
     - interval_in_seconds
+    - no_healthy_backends_behavior
     - number_of_probes
     - probe_threshold
     - protocol
@@ -14,14 +15,15 @@ Optional:
 EOT
 
   type = map(object({
-    loadbalancer_id     = string
-    name                = string
-    port                = number
-    interval_in_seconds = optional(number)
-    number_of_probes    = optional(number)
-    probe_threshold     = optional(number)
-    protocol            = optional(string)
-    request_path        = optional(string)
+    loadbalancer_id              = string
+    name                         = string
+    port                         = number
+    interval_in_seconds          = optional(number)
+    no_healthy_backends_behavior = optional(string)
+    number_of_probes             = optional(number)
+    probe_threshold              = optional(number)
+    protocol                     = optional(string)
+    request_path                 = optional(string)
   }))
   validation {
     condition = alltrue([
@@ -55,6 +57,6 @@ EOT
     ])
     error_message = "must not be empty"
   }
-  # Note: 4 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 5 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
