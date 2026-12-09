@@ -12,6 +12,11 @@ Optional:
     - probe_threshold
     - protocol
     - request_path
+    - timeouts (block):
+        - create (optional)
+        - delete (optional)
+        - read (optional)
+        - update (optional)
 EOT
 
   type = map(object({
@@ -24,6 +29,12 @@ EOT
     probe_threshold              = optional(number)
     protocol                     = optional(string)
     request_path                 = optional(string)
+    timeouts = optional(object({
+      create = optional(string)
+      delete = optional(string)
+      read   = optional(string)
+      update = optional(string)
+    }))
   }))
   validation {
     condition = alltrue([

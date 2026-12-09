@@ -10,5 +10,15 @@ resource "azurerm_lb_probe" "lb_probes" {
   probe_threshold              = each.value.probe_threshold
   protocol                     = each.value.protocol
   request_path                 = each.value.request_path
+
+  dynamic "timeouts" {
+    for_each = each.value.timeouts != null ? [each.value.timeouts] : []
+    content {
+      create = timeouts.value.create
+      delete = timeouts.value.delete
+      read   = timeouts.value.read
+      update = timeouts.value.update
+    }
+  }
 }
 
