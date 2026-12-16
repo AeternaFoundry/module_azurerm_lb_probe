@@ -47,10 +47,18 @@ EOT
   validation {
     condition = alltrue([
       for k, v in var.lb_probes : (
+        can(regex("^(/[^/]+/[^/]+)+$", v.loadbalancer_id))
+      )
+    ])
+    error_message = "must be a valid Azure resource ID"
+  }
+  validation {
+    condition = alltrue([
+      for k, v in var.lb_probes : (
         v.protocol == null || (contains(["Http", "Https", "Tcp"], v.protocol))
       )
     ])
-    error_message = "must be one of: Http, Https, Tcp"
+    error_message = "must be one of: \"Http\", \"Https\", \"Tcp\""
   }
   validation {
     condition = alltrue([
@@ -74,16 +82,8 @@ EOT
         v.no_healthy_backends_behavior == null || (contains(["AllProbedDown", "AllProbedUp"], v.no_healthy_backends_behavior))
       )
     ])
-    error_message = "must be one of: AllProbedDown, AllProbedUp"
+    error_message = "must be one of: \"AllProbedDown\", \"AllProbedUp\""
   }
-  validation {
-    condition = alltrue([
-      for k, v in var.lb_probes : (
-        alltrue([for x in v.load_balancer_rules : length(x) > 0])
-      )
-    ])
-    error_message = "must not be empty"
-  }
-  # Note: 3 additional provider-side validators are enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
+  # Note: 1 additional provider-side validator is enforced at apply time but not mirrored as validation{} blocks here (bespoke or non-mechanically-translatable).
 }
 
